@@ -88,7 +88,7 @@ Notes:
 - analytics can easily be integrated with any provider, posthog, GA, etc
 ```
 
-TODO:
+# TODO:
 consider this:
 
   Option 3: Queue-only in API
