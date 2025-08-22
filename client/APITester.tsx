@@ -2,10 +2,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { useRef, type FormEvent } from "react";
+import React, { useRef, type FormEvent } from "react";
+import { api, apiClient } from "@/lib/api";
+import type { Post } from "../../domain/post";
 
 export function APITester() {
   const responseInputRef = useRef<HTMLTextAreaElement>(null);
+  
+  // React Query hooks - no manual state management needed!
+  const { data: posts, isLoading, error, refetch } = api.posts.useGetAll();
+  const createPostMutation = api.posts.useCreate();
+
+  // Update response textarea when posts change
+  React.useEffect(() => {
+    if (posts) {
+      responseInputRef.current!.value = JSON.stringify(posts, null, 2);
+    }
+    if (error) {
+      responseInputRef.current!.value = `Error: ${error.message}`;
+    }
+  }, [posts, error]);
+
+  const handleCreatePost = () => {
+    createPostMutation.mutate({
+      title: `Test Post ${Date.now()}`,
+      content: 'This post was created using React Query + Hono client!'
+    }, {
+      onSuccess: (newPost) => {
+        console.log('Post created:', newPost);
+        responseInputRef.current!.value = `✅ Post created!\n\n${JSON.stringify(newPost, null, 2)}`;
+      },
+      onError: (error) => {
+        console.error('Error creating post:', error);
+        responseInputRef.current!.value = `❌ Error creating post: ${error.message}`;
+      }
+    });
+  };
 
   const testEndpoint = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -39,6 +71,40 @@ export function APITester() {
 
   return (
     <div className="mt-8 mx-auto w-full max-w-2xl text-left flex flex-col gap-4">
+      {/* React Query + Hono Client Actions */}
+      <div className="flex gap-2">
+        <Button 
+          onClick={() => refetch()} 
+          disabled={isLoading}
+          variant="default"
+        >
+          {isLoading ? 'Loading...' : 'Refetch Posts'}
+        </Button>
+        <Button 
+          onClick={handleCreatePost} 
+          disabled={createPostMutation.isPending}
+          variant="outline"
+        >
+          {createPostMutation.isPending ? 'Creating...' : 'Create Test Post'}
+        </Button>
+      </div>
+
+      {/* Posts Count Display */}
+      {posts && posts.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          🚀 Loaded {posts.length} posts using React Query + Hono client
+        </p>
+      )}
+
+      {/* Loading/Error States */}
+      {isLoading && !posts && (
+        <p className="text-sm text-muted-foreground">⏳ Loading posts...</p>
+      )}
+      {error && (
+        <p className="text-sm text-destructive">❌ Error: {error.message}</p>
+      )}
+
+      {/* Raw API Tester (Legacy) */}
       <form
         onSubmit={testEndpoint}
         className="flex items-center gap-2 bg-card p-3 rounded-xl font-mono border border-input w-full"
@@ -49,7 +115,7 @@ export function APITester() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="GET">GET</SelectItem>
-            <SelectItem value="PUT">PUT</SelectItem>
+            <SelectItem value="POST">POST</SelectItem>
           </SelectContent>
         </Select>
 
@@ -65,8 +131,8 @@ export function APITester() {
           placeholder="/api/posts"
         />
 
-        <Button type="submit" variant="secondary">
-          Send
+        <Button type="submit" variant="secondary" disabled={isLoading || createPostMutation.isPending}>
+          Send (Raw)
         </Button>
       </form>
 

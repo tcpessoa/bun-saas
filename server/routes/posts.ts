@@ -3,6 +3,7 @@ import { zValidator } from '@hono/zod-validator'
 import { db } from '../db'
 import { posts } from '../db/schema'
 import { CreatePostSchema } from '../../domain/post'
+import { eq } from 'drizzle-orm'
 import logger from '../../shared/logger'
 
 const app = new Hono()
