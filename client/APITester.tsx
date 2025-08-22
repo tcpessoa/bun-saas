@@ -16,12 +16,24 @@ export function APITester() {
       const endpoint = formData.get("endpoint") as string;
       const url = new URL(endpoint, location.href);
       const method = formData.get("method") as string;
+      
+      console.log(`Making ${method} request to: ${url}`);
       const res = await fetch(url, { method });
-
-      const data = await res.json();
-      responseInputRef.current!.value = JSON.stringify(data, null, 2);
+      
+      const responseText = await res.text();
+      console.log(`Response text:`, responseText);
+      
+      // Try to parse as JSON
+      try {
+        const data = JSON.parse(responseText);
+        responseInputRef.current!.value = JSON.stringify(data, null, 2);
+      } catch (jsonError) {
+        // If JSON parsing fails, show the raw response
+        responseInputRef.current!.value = `JSON Parse Error: ${jsonError}\n\nRaw Response:\n${responseText}`;
+      }
     } catch (error) {
-      responseInputRef.current!.value = String(error);
+      console.error('Fetch error:', error);
+      responseInputRef.current!.value = `Request Error: ${error}`;
     }
   };
 
@@ -44,13 +56,13 @@ export function APITester() {
         <Input
           type="text"
           name="endpoint"
-          defaultValue="/api/hello"
+          defaultValue="/api/posts"
           className={cn(
             "flex-1 font-mono",
             "bg-transparent border-0 shadow-none",
             "focus-visible:ring-0 focus-visible:ring-offset-0",
           )}
-          placeholder="/api/hello"
+          placeholder="/api/posts"
         />
 
         <Button type="submit" variant="secondary">

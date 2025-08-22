@@ -49,8 +49,7 @@ Integration Pattern
 
   // Hono app
   const api = new Hono()
-    .route('/users', userRoutes)   // Clean routes
-    .route('/posts', postRoutes)
+    .route('/api/posts', postRoutes) // I had to add api prefix for some reason
 ```
 
 ```md
