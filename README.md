@@ -75,7 +75,7 @@ Tech Stack
   - API Framework: Hono with RPC mode
   - Database: SQLite with Drizzle ORM. enable the standard performance stuff: WAL, busy_timeout, synchronous = NORMAL, strict mode
   - Validation: Zod schemas
-  - Frontend: React with TypeScript
+  - Frontend: React with TypeScript (user hono client + tanstack query)
   - Type Safety: End-to-end from DB to client
   - Auth: better-auth
   - Background jobs, scheduling and cron: PlainJob - https://github.com/justplainstuff/plainjob
