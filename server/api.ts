@@ -2,8 +2,13 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import posts from './routes/posts'
 import logger from '../shared/logger'
+import { startScheduledJobs } from './jobs'
 
 const app = new Hono()
+
+startScheduledJobs().catch(error => {
+  logger.error('Failed to start scheduled jobs:', error)
+})
 
 app.use('*', async (c, next) => {
   const start = Date.now()
