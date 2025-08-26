@@ -12,8 +12,6 @@ startScheduledJobs().catch(error => {
 
 app.use('*', async (c, next) => {
   const start = Date.now()
-  logger.info(`[API] ${c.req.method} ${c.req.url}`)
-  
   await next()
   
   // Log response details
