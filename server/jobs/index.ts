@@ -4,9 +4,10 @@ import { db } from '../db'
 import { posts } from '../db/schema'
 import { count } from 'drizzle-orm'
 import { logger } from '../../shared/logger'
+import { SQLITE_JOBS_DB_PATH } from 'shared/constants'
 
 // Initialize PlainJob connection and queue
-const connection = bun(new Database('./data/jobs.db', { strict: true }))
+const connection = bun(new Database(SQLITE_JOBS_DB_PATH, { strict: true }))
 const queue = defineQueue({ connection })
 
 // Worker to fetch and log post count
