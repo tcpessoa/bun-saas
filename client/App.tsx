@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { PostList } from "./components/PostList";
 import { CreatePostForm } from "./components/CreatePostForm";
+import { QueueButton } from "./components/QueueButton";
 import "./index.css";
 
 import logo from "./logo.svg";
@@ -28,6 +29,7 @@ export function App() {
       </div>
 
       <CreatePostForm />
+      <QueueButton />
       <PostList view="cards" />
     </div>
   );

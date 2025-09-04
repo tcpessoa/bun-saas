@@ -1,6 +1,8 @@
 import { serve } from "bun";
 import index from "./client/index.html";
 import api from "./server/api";
+import logger from "shared/logger";
+import { buttonMessageWorker, startScheduledJobs } from "server/jobs";
 
 const server = serve({
   routes: {
@@ -20,4 +22,18 @@ const server = serve({
   },
 });
 
-console.log(`🚀 Server running at ${server.url}`);
+logger.info(`🚀 Server running at ${server.url}`);
+
+// starting consumers in the same process
+// if preferred it is trivial to move them to separate processes
+
+// start the scheduled jobs in the same process
+startScheduledJobs().catch(error => {
+  logger.error('Failed to start scheduled jobs:', error)
+})
+
+// start the workers/consumers in the same process
+logger.info('Starting background workers...')
+buttonMessageWorker.start().catch(error => {
+  logger.error('Failed to start button message worker:', error)
+})

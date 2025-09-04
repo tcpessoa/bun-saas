@@ -83,9 +83,9 @@ export class Logger {
       return {
         error: '\x1b[31m',   // Red
         warn: '\x1b[33m',    // Yellow
-        info: '\x1b[36m',    // Cyan
-        debug: '\x1b[35m',   // Magenta
-        trace: '\x1b[37m',   // White
+        info: '\x1b[32m',    // Green
+        debug: '\x1b[34m',   // Blue
+        trace: '\x1b[90m',   // Bright Black (Gray)
         reset: '\x1b[0m',    // Reset
         bold: '\x1b[1m',     // Bold
         dim: '\x1b[2m'       // Dim
@@ -95,8 +95,8 @@ export class Logger {
       return {
         error: 'color: #ff4757; font-weight: bold',
         warn: 'color: #ffa502; font-weight: bold',
-        info: 'color: #3742fa; font-weight: bold',
-        debug: 'color: #a55eea; font-weight: bold',
+        info: 'color: #2ed573; font-weight: bold',
+        debug: 'color: #3742fa; font-weight: bold',
         trace: 'color: #747d8c; font-weight: bold',
         reset: 'color: inherit; font-weight: normal',
         bold: 'font-weight: bold',
@@ -153,22 +153,43 @@ export class Logger {
     if (!this.shouldLog(level)) return;
     
     const isBrowser = typeof window !== 'undefined';
-    const formattedMessage = this.formatMessage(level, message);
+    
+    if (this.outputFormat === 'json') {
+      const formattedMessage = this.formatMessage(level, message);
+      console.log(formattedMessage, ...meta);
+      return;
+    }
+    
+    // Pretty format with colored level only
+    const timestamp = this.enableTimestamp ? new Date().toISOString() : undefined;
+    const namespace = this.namespace || undefined;
+    
+    const parts: string[] = [];
+    if (timestamp) parts.push(timestamp);
+    if (namespace) parts.push(`[${namespace}]`);
+    
+    const levelText = `[${level.toUpperCase()}]`;
+    const restOfMessage = ` ${message}`;
     
     if (this.enableColors && this.colors[level]) {
       if (isBrowser) {
-        // Browser styling
-        console.log(`%c${formattedMessage}`, this.colors[level], ...meta);
-      } else {
-        // Node.js ANSI colors
+        // Browser styling - only color the level part
         console.log(
-          `${this.colors[level]}${formattedMessage}${this.colors.reset}`,
+          `${parts.join(' ')}${parts.length > 0 ? ' ' : ''}%c${levelText}%c${restOfMessage}`,
+          this.colors[level],
+          this.colors.reset || 'color: inherit',
+          ...meta
+        );
+      } else {
+        // Node.js ANSI colors - only color the level part
+        console.log(
+          `${parts.join(' ')}${parts.length > 0 ? ' ' : ''}${this.colors[level]}${levelText}${this.colors.reset}${restOfMessage}`,
           ...meta
         );
       }
     } else {
       // No colors
-      console.log(formattedMessage, ...meta);
+      console.log(`${parts.join(' ')}${parts.length > 0 ? ' ' : ''}${levelText}${restOfMessage}`, ...meta);
     }
   }
   
@@ -269,7 +290,6 @@ export class Logger {
   }
 }
 
-// Factory function for easy instantiation
 export function createLogger(options: LoggerOptions = {}): Logger {
   return new Logger(options);
 }
@@ -286,12 +306,10 @@ declare global {
   }
 }
 
-// Browser global assignment (if in browser environment)
 if (typeof window !== 'undefined') {
   window.Logger = Logger;
   window.createLogger = createLogger;
   window.logger = logger;
 }
 
-// Default export for convenience
 export default logger;

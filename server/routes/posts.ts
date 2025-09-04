@@ -3,29 +3,28 @@ import { zValidator } from '@hono/zod-validator'
 import { db } from '../db'
 import { posts } from '../db/schema'
 import { CreatePostSchema } from '../../domain/post'
-import { eq } from 'drizzle-orm'
-import logger from '../../shared/logger'
+import {createLogger} from '../../shared/logger'
+
+const logger = createLogger({ namespace: 'posts' })
 
 const app = new Hono()
-
-app.get('/', async (c) => {
+.get('/', async (c) => {
   try {
-    logger.info('[POSTS] GET request received')
+    logger.info('GET request received')
     const allPosts = await db.select().from(posts)
-    logger.info(`[POSTS] Found ${allPosts.length} posts`)
-    logger.debug('[POSTS] Posts data:', allPosts)
+    logger.info(`Found ${allPosts.length} posts`)
+    logger.debug('Posts data:', allPosts)
     return c.json(allPosts)
   } catch (error) {
-    logger.error('[POSTS] Error fetching posts:', error)
+    logger.error('Error fetching posts:', error)
     return c.json({ error: 'Failed to fetch posts' }, 500)
   }
 })
-
-app.post('/', zValidator('json', CreatePostSchema), async (c) => {
+.post('/', zValidator('json', CreatePostSchema), async (c) => {
   try {
-    logger.info('[POSTS] POST request received')
+    logger.info('POST request received')
     const data = c.req.valid('json')
-    logger.debug('[POSTS] Request data:', data)
+    logger.debug('Request data:', data)
     
     const [newPost] = await db.insert(posts).values({
       title: data.title,
@@ -33,10 +32,10 @@ app.post('/', zValidator('json', CreatePostSchema), async (c) => {
       createdAt: new Date().toISOString(),
     }).returning()
     
-    logger.info('[POSTS] Post created successfully:', newPost.id)
+    logger.info('Post created successfully:', newPost?.id ?? 'UNKNOWN_ID')
     return c.json(newPost)
   } catch (error) {
-    logger.error('[POSTS] Error creating post:', error)
+    logger.error('Error creating post:', error)
     return c.json({ error: 'Failed to create post' }, 500)
   }
 })

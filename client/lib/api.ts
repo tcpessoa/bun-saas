@@ -3,22 +3,19 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ApiType } from '../../server/api'
 import type { CreatePost, Post } from '../../domain/post'
 
-// Hono client
-export const apiClient = hc<ApiType>('/api')
+export const apiClient = hc<ApiType>('/')
 
-// Query keys - simple and predictable
 export const queryKeys = {
   posts: ['posts'] as const,
   post: (id: number) => ['posts', id] as const,
 } as const
 
-// Posts API with React Query hooks
 export const posts = {
   useGetAll: () => 
     useQuery({
       queryKey: queryKeys.posts,
       queryFn: async () => {
-        const res = await apiClient.posts.$get()
+        const res = await apiClient.api.posts.$get()
         if (!res.ok) throw new Error('Failed to fetch posts')
         return res.json() as Promise<Post[]>
       }
@@ -28,7 +25,7 @@ export const posts = {
     const queryClient = useQueryClient()
     return useMutation({
       mutationFn: async (data: CreatePost) => {
-        const res = await apiClient.posts.$post({ json: data })
+        const res = await apiClient.api.posts.$post({ json: data })
         if (!res.ok) throw new Error('Failed to create post')
         return res.json() as Promise<Post>
       },
@@ -40,8 +37,18 @@ export const posts = {
   }
 }
 
-// Organized API exports
+export const jobs = {
+  useEnqueueButtonMessage: () => 
+    useMutation({
+      mutationFn: async (data: { message: string }) => {
+        const res = await apiClient.api.jobs['button-message'].$post({ json: data })
+        if (!res.ok) throw new Error('Failed to enqueue message')
+        return res.json()
+      }
+    })
+}
+
 export const api = {
   posts,
-  // Future: users, comments, etc.
+  jobs,
 }

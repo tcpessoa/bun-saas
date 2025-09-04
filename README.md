@@ -89,25 +89,9 @@ Notes:
 ```
 
 # TODO:
-consider this:
-
-  Option 3: Queue-only in API
-  - API only adds jobs to queue (queue.add())
-  - Separate worker process only runs workers (worker.start())
-  - Pros: Clean separation, API stays fast
-  - Cons: Need two processes
-
-  For your use case, I'd suggest Option 3 since:
-  - API can still emit jobs (just queue.add(), minimal logging)
-  - Worker process handles all the verbose scheduling/processing
-  - You get the benefits of separation without losing job emission capability
-
-  Want me to split it into:
-  - index.tsx - API server + job queue (no workers)
+- for the jobs, consider splitting into:
+  - index.tsx - API server
   - worker.ts - Separate worker process for job processing
-
-and also how to remove the verbose logging of plainjob.
-or just write my own.
 
 - add better auth
 - add static pages for marketing

@@ -1,40 +1,38 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import posts from './routes/posts'
-import logger from '../shared/logger'
-import { startScheduledJobs } from './jobs'
+import jobs from './routes/jobs'
+import {createLogger} from '../shared/logger'
+
+const logger = createLogger({ namespace: 'api' })
 
 const app = new Hono()
 
-startScheduledJobs().catch(error => {
-  logger.error('Failed to start scheduled jobs:', error)
-})
 
 app.use('*', async (c, next) => {
   const start = Date.now()
   await next()
   
-  // Log response details
   const duration = Date.now() - start
-  logger.info(`[API] ${c.req.method} ${c.req.url} - ${c.res.status} ${duration}ms`)
+  logger.info(`${c.req.method} ${c.req.url} - ${c.res.status} ${duration}ms`)
   
-  // Log response body for debugging (only in development)
   if (process.env.NODE_ENV !== 'production') {
     try {
       const responseClone = c.res.clone()
       const responseBody = await responseClone.text()
-      logger.debug(`[API] Response body: ${responseBody}`)
+      logger.debug(`Response body: ${responseBody}`)
     } catch (error) {
-      logger.warn('[API] Could not read response body:', error)
+      logger.warn('Could not read response body:', error)
     }
   }
 })
 
 app.use('*', cors())
 
-app.route('/api/posts', posts)
+const routes = app.route('/api/posts', posts)
+.route('/api/jobs', jobs)
 
 app.get('/', (c) => c.json({ message: 'API is working!' }))
 
-export type ApiType = typeof app
+export type ApiType = typeof routes
 export default app

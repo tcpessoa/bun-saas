@@ -117,8 +117,9 @@ if (existsSync(outdir)) {
 
 const start = performance.now();
 
-const entrypoints = [...new Bun.Glob("**.html").scanSync("src")]
-  .map(a => path.resolve("src", a))
+const folderContainingHTML = "client";
+const entrypoints = [...new Bun.Glob("**.html").scanSync(folderContainingHTML)]
+  .map(a => path.resolve(folderContainingHTML, a))
   .filter(dir => !dir.includes("node_modules"));
 console.log(`📄 Found ${entrypoints.length} HTML ${entrypoints.length === 1 ? "file" : "files"} to process\n`);
 
